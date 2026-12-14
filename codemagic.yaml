@@ -1,0 +1,22 @@
+workflows:
+  cashew-ios:
+    name: Cashew iOS (unsigned)
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    working_directory: budget
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install Flutter dependencies
+        script: flutter pub get
+      - name: Run Flutter tests
+        script: flutter test
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package app for download
+        script: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app ../Cashew-ios-unsigned.zip
+    artifacts:
+      - Cashew-ios-unsigned.zip
+      - budget/build/ios/iphoneos/Runner.app/**
