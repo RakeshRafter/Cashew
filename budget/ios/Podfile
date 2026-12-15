@@ -52,4 +52,16 @@ post_install do |installer|
 
     flutter_additional_ios_build_settings(target)
   end
+
+  # Work around gRPC-Core 1.62.x template syntax rejected by newer Xcode/Clang.
+  # Firebase 10.x currently resolves this older gRPC version in this project.
+  grpc_basic_seq = File.join(installer.sandbox.root, 'gRPC-Core/src/core/lib/promise/detail/basic_seq.h')
+  if File.exist?(grpc_basic_seq)
+    grpc_source = File.read(grpc_basic_seq)
+    old_call = 'Traits::template CallSeqFactory('
+    new_call = 'Traits::template CallSeqFactory<>('
+    if grpc_source.include?(old_call) && !grpc_source.include?(new_call)
+      File.write(grpc_basic_seq, grpc_source.sub(old_call, new_call))
+    end
+  end
 end
