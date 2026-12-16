@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Refresh CocoaPods lockfile
+        run: rm -f ios/Podfile.lock
+
       - name: Build iOS app (unsigned)
         run: flutter build ios --release --no-codesign
 
