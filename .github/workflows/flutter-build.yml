@@ -22,7 +22,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: 3.24.5
           cache: true
 
       - name: Install dependencies
@@ -34,13 +34,17 @@ jobs:
       - name: Build iOS app (unsigned)
         run: flutter build ios --release --no-codesign
 
-      - name: Package iOS app
-        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app ../Cashew-ios-unsigned.zip
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          ditto build/ios/iphoneos/Runner.app Payload/Runner.app
+          /usr/bin/zip -qry ../Cashew-ios-unsigned.ipa Payload
+          rm -rf Payload
 
       - name: Upload iOS app
         uses: actions/upload-artifact@v4
         with:
-          name: cashew-ios-unsigned
-          path: Cashew-ios-unsigned.zip
+          name: cashew-ios-unsigned-ipa
+          path: Cashew-ios-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
